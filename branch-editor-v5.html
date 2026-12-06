@@ -119,6 +119,18 @@ body.light{color-scheme:light;--bg:#f3f5f9;--panel:#fff;--panel2:#f3f5f9;--line:
  .node .move-grip{right:4px;bottom:4px;left:auto;transform:none;width:17px;height:17px}
 }
 
+
+/* Telegram-кнопки находятся отдельной панелью под карточкой */
+.node-wrap{position:absolute;left:0;top:0;width:230px;min-width:160px;max-width:230px}
+.node-wrap>.node{position:relative!important;left:auto!important;top:auto!important;width:100%;min-width:0;max-width:none;margin:0}
+.node-buttons{width:100%;margin-top:8px;position:relative}
+.node-buttons .tg-buttons{display:grid;grid-auto-flow:row;gap:4px;width:100%;margin:0}
+.node-buttons .tg-row{display:flex;gap:4px;width:100%}
+.node-buttons .tg-btn{position:relative;flex:1 1 0;min-width:0;text-align:center;border:1px solid #65718a;border-radius:5px;padding:5px 14px 5px 5px;font-size:9px;color:var(--text);background:#59667d22;overflow-wrap:anywhere}
+.node-buttons .button-port{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:7px;height:7px;border-radius:50%;border:1px solid var(--canvas);background:var(--accent2);padding:0;z-index:9;cursor:crosshair;touch-action:none}
+.node-buttons .button-port:hover,.node-buttons .button-port.magnet{background:var(--accent);box-shadow:0 0 0 3px #8b7cff44}
+@media(max-width:650px){.node-wrap{width:195px;min-width:170px;max-width:220px}.node-wrap>.node{width:100%!important;min-width:0;max-width:none}}
+
 </style>
 </head>
 <body>
@@ -197,24 +209,57 @@ function save(){try{localStorage.setItem(STORE,JSON.stringify(data()));$('saveSt
 function load(){try{let d=JSON.parse(localStorage.getItem(STORE));if(d&&Array.isArray(d.nodes)&&Array.isArray(d.edges)){nodes=d.nodes;edges=d.edges;$('docTitle').value=d.title||'Новая схема';return true}}catch(e){}return false}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function nodeSize(n){return {w:n.type==='group'?205:195,h:n.type==='group'?95: n.buttons?.length?105:72}}
-function portPoint(n,port){let s=nodeSize(n);if(String(port).startsWith('button:')){let id=String(port).slice(7),i=(n.buttons||[]).findIndex(b=>b.id===id),b=(n.buttons||[])[i],row=b?.row||0,items=(n.buttons||[]).filter(x=>(x.row||0)===row),idx=items.findIndex(x=>x.id===id),w=s.w/items.length;return {x:n.x+Math.min(s.w-3,(idx+1)*w),y:n.y+s.h+Math.max(0,row)*27+14}}return {x:n.x+(port==='left'?0:port==='right'?s.w:s.w/2),y:n.y+(port==='top'?0:port==='bottom'?s.h:s.h/2)}}
-function render(){
- $('nodes').innerHTML='';$('edges').setAttribute('viewBox','0 0 1800 1100');$('edges').innerHTML='';
- let map=new Map(nodes.map(n=>[n.id,n]));
- edges.forEach(e=>{let a=map.get(e.from),b=map.get(e.to);if(!a||!b)return;let p1=portPoint(a,e.fromPort||'right'),p2=portPoint(b,e.toPort||'left'),curve=Math.max(35,Math.abs(p2.x-p1.x)*.42),path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M${p1.x} ${p1.y} C${p1.x+curve} ${p1.y},${p2.x-curve} ${p2.y},${p2.x} ${p2.y}`);path.setAttribute('class','edge'+((a.id===selected||b.id===selected)?' active':''));path.dataset.edgeId=e.id;path.addEventListener('click',ev=>{ev.stopPropagation();selectedEdge=e.id;$('deleteEdgeBtn').style.display='inline-flex';renderEdgesOnly()});$('edges').appendChild(path);if(e.label){let t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(p1.x+p2.x)/2);t.setAttribute('y',(p1.y+p2.y)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=e.label;$('edges').appendChild(t)}});
- nodes.forEach(n=>{let el=document.createElement('div');el.className='node '+(n.type||'task')+(n.id===selected?' selected':'');el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
- let meta={group:'Группа / пространство',message:'Сообщение Telegram',action:'Действие / переход',decision:'Условие',root:'Ключевой этап',task:'Блок схемы'}[n.type]||'Блок схемы';
- let rows=[...new Set((n.buttons||[]).map(b=>b.row||0))].sort((a,b)=>a-b);
- let buttons=rows.map(r=>`<div class="tg-row">${(n.buttons||[]).filter(b=>(b.row||0)===r).map(b=>`<span class="tg-btn">${esc(b.text)}<button class="button-port" data-port="button:${b.id}" title="Ответвление от кнопки"></button></span>`).join('')}</div>`).join('');
- let topics=(n.topics||[]).map(t=>esc(t)).join(' · ');
- el.innerHTML=`<div class="node-head"><span class="dot"></span><div style="min-width:0;flex:1"><div class="node-label">${esc(n.text)}</div><div class="node-meta">${meta}</div></div></div>${topics?`<div class="node-meta">${topics}</div>`:''}${n.action?`<div class="node-meta">${esc(n.action)}</div>`:''}${buttons?`<div class="tg-buttons">${buttons}</div>`:''}<div class="move-grip" title="Переместить блок"><i class="fa-solid fa-grip"></i></div>${['top','right','bottom','left'].map(p=>`<button class="port ${p}" data-port="${p}" title="Потянуть связь"></button>`).join('')}`;
- el.querySelector('.move-grip').addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{if(!e.target.closest('.port')&&!e.target.closest('.move-grip')){e.stopPropagation();select(n.id)}});
- el.querySelectorAll('.port,.button-port').forEach(port=>{port.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();beginWire(e,n.id,port.dataset.port)});port.addEventListener('click',e=>{e.stopPropagation();if(suppressPortClick){suppressPortClick=false;return}portDown(n.id,port.dataset.port)})});
- el.addEventListener('dblclick',()=>openNodeModal(n.id));$('nodes').appendChild(el);
- });
- $('nodeCount').textContent=nodes.length;$('jsonPreview').textContent=JSON.stringify(data(),null,2);$('mobileSelection').textContent=selected?`Выбран: ${map.get(selected)?.text||'блок'}`:'Выберите блок для редактирования';
+function nodeSize(n){return {w:230,h:110}}
+function graphPointFromClient(x,y){
+ const r=$('canvas').getBoundingClientRect();
+ const mobile=window.matchMedia('(max-width:650px)').matches;
+ return mobile?{x:(x-r.left-mobileTX)/scale,y:(y-r.top-mobileTY)/scale}:{x:x-r.left,y:y-r.top};
 }
+function portPoint(n,port){
+ const wrap=[...document.querySelectorAll('.node-wrap')].find(el=>el.dataset.id===n.id);
+ const target=wrap&&[...wrap.querySelectorAll('[data-port]')].find(el=>el.dataset.port===String(port));
+ if(target){const r=target.getBoundingClientRect();return graphPointFromClient(r.left+r.width/2,r.top+r.height/2)}
+ const s=nodeSize(n);
+ return {x:n.x+(port==='left'?0:port==='right'?s.w:s.w/2),y:n.y+(port==='top'?0:port==='bottom'?s.h:s.h/2)};
+}
+
+function render(){
+ $('nodes').innerHTML='';
+ $('edges').setAttribute('viewBox','0 0 1800 1100');
+ $('edges').innerHTML='';
+ const map=new Map(nodes.map(n=>[n.id,n]));
+ nodes.forEach(n=>{
+  const wrap=document.createElement('div');
+  wrap.className='node-wrap';wrap.dataset.id=n.id;
+  wrap.style.left=n.x+'px';wrap.style.top=n.y+'px';
+  const el=document.createElement('div');
+  el.className='node '+(n.type||'task')+(n.id===selected?' selected':'');
+  el.dataset.id=n.id;
+  const meta={group:'Группа / пространство',message:'Сообщение Telegram',action:'Действие / переход',decision:'Условие',root:'Ключевой этап',task:'Блок схемы'}[n.type]||'Блок схемы';
+  const topics=(n.topics||[]).map(t=>esc(t)).join(' · ');
+  el.innerHTML=`<div class="node-head"><span class="dot"></span><div style="min-width:0;flex:1"><div class="node-label">${esc(n.text)}</div><div class="node-meta">${meta}</div></div></div>${topics?`<div class="node-meta">${topics}</div>`:''}${n.action?`<div class="node-meta">${esc(n.action)}</div>`:''}<div class="move-grip" title="Переместить блок"><i class="fa-solid fa-grip"></i></div>${['top','right','bottom','left'].map(p=>`<button class="port ${p}" data-port="${p}" title="Потянуть связь"></button>`).join('')}`;
+  wrap.appendChild(el);
+  const rows=[...new Set((n.buttons||[]).map(b=>b.row||0))].sort((a,b)=>a-b);
+  if(rows.length){
+   const panel=document.createElement('div');panel.className='node-buttons';
+   panel.innerHTML=`<div class="tg-buttons">${rows.map(r=>`<div class="tg-row">${(n.buttons||[]).filter(b=>(b.row||0)===r).map(b=>`<span class="tg-btn">${esc(b.text)}<button class="button-port" data-port="button:${b.id}" title="Ответвление от кнопки"></button></span>`).join('')}</div>`).join('')}</div>`;
+   wrap.appendChild(panel);
+  }
+  el.querySelector('.move-grip').addEventListener('pointerdown',startDrag);
+  el.addEventListener('click',e=>{if(!e.target.closest('.port')&&!e.target.closest('.move-grip')){e.stopPropagation();select(n.id)}});
+  wrap.querySelectorAll('.port,.button-port').forEach(port=>{
+   port.addEventListener('pointerdown',e=>{e.stopPropagation();beginWire(e,n.id,port.dataset.port)});
+   port.addEventListener('click',e=>{e.stopPropagation();if(suppressPortClick){suppressPortClick=false;return}portDown(n.id,port.dataset.port)});
+  });
+  el.addEventListener('dblclick',()=>openNodeModal(n.id));
+  $('nodes').appendChild(wrap);
+ });
+ $('nodeCount').textContent=nodes.length;
+ $('jsonPreview').textContent=JSON.stringify(data(),null,2);
+ $('mobileSelection').textContent=selected?`Выбран: ${map.get(selected)?.text||'блок'}`:'Выберите блок для редактирования';
+ renderEdgesOnly();
+}
+
 function select(id){selected=id;document.querySelectorAll('.node').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));drawEdges();$('mobileSelection').textContent=id?'Выбран: '+(nodes.find(n=>n.id===id)?.text||'блок'):'Выберите блок для редактирования';}
 function drawEdges(){renderEdgesOnly();}
 function addNode(type='task',parent=selected){let p=nodes.find(n=>n.id===parent),id=uid();nodes.push({id,text:({message:'Новое сообщение',action:'Новое действие',group:'Новая группа',decision:'Новое условие'}[type]||'Новый блок'),type,x:p?p.x+260:100+nodes.length*25,y:p?p.y+140:100+nodes.length*25,description:'',buttons:type==='message'?[{id:uid(),text:'Кнопка 1',row:0}]:[],topics:type==='group'?['Новая тема']:[]});if(p)edges.push({id:uid(),from:p.id,to:id,fromPort:'right',toPort:'left'});select(id);render();save();toast('Блок добавлен');}
@@ -232,34 +277,74 @@ function attachWire(from,to){
  toast('Связь прикреплена');
 }
 function beginWire(e,id,port){
- e.stopPropagation();e.preventDefault();connectFrom=null;
- wireDrag={from:{id,port},pointerId:e.pointerId,last:{x:e.clientX,y:e.clientY},snap:null};
+ e.stopPropagation();
+ wireDrag={from:{id,port},pointerId:e.pointerId,start:{x:e.clientX,y:e.clientY},last:{x:e.clientX,y:e.clientY},snap:null,moved:false};
  e.currentTarget.setPointerCapture?.(e.pointerId);
  document.addEventListener('pointermove',wireMove,true);
  document.addEventListener('pointerup',wireUp,true);
  renderWirePreview();
 }
 function wireMove(e){
- if(!wireDrag)return;wireDrag.last={x:e.clientX,y:e.clientY};
+ if(!wireDrag)return;
+ wireDrag.last={x:e.clientX,y:e.clientY};
+ if(Math.hypot(e.clientX-wireDrag.start.x,e.clientY-wireDrag.start.y)>6)wireDrag.moved=true;
  document.querySelectorAll('.port.magnet,.button-port.magnet').forEach(p=>p.classList.remove('magnet'));
- let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-port]');
- if(target&&target.dataset.port!==wireDrag.from.port){let node=target.closest('.node');if(node&&node.dataset.id!==wireDrag.from.id){wireDrag.snap={id:node.dataset.id,port:target.dataset.port};target.classList.add('magnet')}else wireDrag.snap=null}else wireDrag.snap=null;
+ const target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-port]');
+ const owner=target?.closest('.node-wrap');
+ if(wireDrag.moved&&target&&owner&&owner.dataset.id!==wireDrag.from.id){
+  wireDrag.snap={id:owner.dataset.id,port:target.dataset.port};target.classList.add('magnet');
+ }else wireDrag.snap=null;
  renderWirePreview();
 }
 function renderWirePreview(){
- if(!wireDrag)return;renderEdgesOnly();let n=nodes.find(x=>x.id===wireDrag.from.id);if(!n)return;
- let a=portPoint(n,wireDrag.from.port),b=wireDrag.snap?portPoint(nodes.find(x=>x.id===wireDrag.snap.id),wireDrag.snap.port):pointerToGraph(wireDrag.last.x,wireDrag.last.y);
- let line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',`M${a.x} ${a.y} L${b.x} ${b.y}`);line.setAttribute('class','edge active');line.setAttribute('stroke-dasharray',wireDrag.snap?'none':'5 5');$('edges').appendChild(line);
+ if(!wireDrag)return;
+ renderEdgesOnly();
+ const n=nodes.find(x=>x.id===wireDrag.from.id);if(!n)return;
+ const a=portPoint(n,wireDrag.from.port);
+ const target=wireDrag.snap&&nodes.find(x=>x.id===wireDrag.snap.id);
+ const b=target?portPoint(target,wireDrag.snap.port):pointerToGraph(wireDrag.last.x,wireDrag.last.y);
+ const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+ line.setAttribute('d',`M${a.x} ${a.y} L${b.x} ${b.y}`);
+ line.setAttribute('class','edge active');
+ line.setAttribute('stroke-dasharray',wireDrag.snap?'none':'5 5');
+ $('edges').appendChild(line);
 }
-function pointerToGraph(x,y){let r=$('canvas').getBoundingClientRect(),mobile=window.matchMedia('(max-width:650px)').matches;return {x:(x-r.left-(mobile?mobileTX:0))/(mobile?scale:1),y:(y-r.top-(mobile?mobileTY:0))/(mobile?scale:1)}}
+function pointerToGraph(x,y){return graphPointFromClient(x,y)}
 function wireUp(e){
- if(!wireDrag)return;wireMove(e);let snap=wireDrag.snap,from=wireDrag.from;wireDrag=null;document.removeEventListener('pointermove',wireMove,true);document.removeEventListener('pointerup',wireUp,true);document.querySelectorAll('.magnet').forEach(p=>p.classList.remove('magnet'));
- if(snap){attachWire(from,snap);suppressPortClick=true;setTimeout(()=>suppressPortClick=false,350);render();save()}else{renderEdgesOnly();toast('Связь не создана: отпустите палец над точкой крепления')}
+ if(!wireDrag)return;
+ if(wireDrag.moved)wireMove(e);
+ const moved=wireDrag.moved, snap=moved?wireDrag.snap:null, from=wireDrag.from;
+ wireDrag=null;
+ document.removeEventListener('pointermove',wireMove,true);
+ document.removeEventListener('pointerup',wireUp,true);
+ document.querySelectorAll('.magnet').forEach(p=>p.classList.remove('magnet'));
+ // Короткое нажатие оставляет обработку click для режима соединения двумя кликами.
+ if(!moved){renderEdgesOnly();return}
+ if(snap){
+  attachWire(from,snap);
+  suppressPortClick=true;setTimeout(()=>suppressPortClick=false,350);
+  render();save();
+ }else{renderEdgesOnly();toast('Не удалось привязать связь: отпустите её на порту другого блока')}
 }
+
 function connectionPreviewMove(e){if(!connectFrom)return;renderEdgesOnly();let n=nodes.find(x=>x.id===connectFrom.id);if(!n)return;let p=portPoint(n,connectFrom.port),q=pointerToGraph(e.clientX,e.clientY),line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',`M${p.x} ${p.y} L${q.x} ${q.y}`);line.setAttribute('class','edge active');line.setAttribute('stroke-dasharray','5 5');$('edges').appendChild(line)}
-function startDrag(e){if(e.button!==0&&e.pointerType==='mouse')return;e.stopPropagation();let el=e.currentTarget.closest('.node'),id=el.dataset.id,n=nodes.find(x=>x.id===id);select(id);drag={id,px:e.clientX,py:e.clientY,nx:n.x,ny:n.y};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.addEventListener('pointermove',moveDrag);e.currentTarget.addEventListener('pointerup',endDrag,{once:true});e.currentTarget.addEventListener('pointercancel',endDrag,{once:true});}
-function moveDrag(e){if(!drag)return;let n=nodes.find(x=>x.id===drag.id);n.x=Math.max(0,drag.nx+(e.clientX-drag.px)/scale);n.y=Math.max(0,drag.ny+(e.clientY-drag.py)/scale);let el=document.querySelector(`[data-id="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}renderEdgesOnly();}
-function renderEdgesOnly(){let map=new Map(nodes.map(n=>[n.id,n]));$('edges').innerHTML='';edges.forEach(e=>{let a=map.get(e.from),b=map.get(e.to);if(!a||!b)return;let p1=portPoint(a,e.fromPort||'right'),p2=portPoint(b,e.toPort||'left'),c=Math.max(35,Math.abs(p2.x-p1.x)*.42),p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${p1.x} ${p1.y} C${p1.x+c} ${p1.y},${p2.x-c} ${p2.y},${p2.x} ${p2.y}`);p.setAttribute('class','edge'+(e.id===selectedEdge?' selected':''));p.dataset.edgeId=e.id;p.addEventListener('click',ev=>{ev.stopPropagation();selectedEdge=e.id;$('deleteEdgeBtn').style.display='inline-flex';renderEdgesOnly()});$('edges').appendChild(p)})}
+function startDrag(e){if(e.button!==0&&e.pointerType==='mouse')return;e.stopPropagation();let el=e.currentTarget.closest('.node-wrap'),id=el.dataset.id,n=nodes.find(x=>x.id===id);select(id);drag={id,px:e.clientX,py:e.clientY,nx:n.x,ny:n.y};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.addEventListener('pointermove',moveDrag);e.currentTarget.addEventListener('pointerup',endDrag,{once:true});e.currentTarget.addEventListener('pointercancel',endDrag,{once:true});}
+function moveDrag(e){if(!drag)return;let n=nodes.find(x=>x.id===drag.id),factor=window.matchMedia('(max-width:650px)').matches?scale:1;n.x=Math.max(0,drag.nx+(e.clientX-drag.px)/factor);n.y=Math.max(0,drag.ny+(e.clientY-drag.py)/factor);let el=[...document.querySelectorAll('.node-wrap')].find(x=>x.dataset.id===drag.id);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}renderEdgesOnly();}
+function renderEdgesOnly(){
+ const map=new Map(nodes.map(n=>[n.id,n]));$('edges').innerHTML='';
+ edges.forEach(e=>{
+  const a=map.get(e.from),b=map.get(e.to);if(!a||!b)return;
+  const p1=portPoint(a,e.fromPort||'right'),p2=portPoint(b,e.toPort||'left'),c=Math.max(35,Math.abs(p2.x-p1.x)*.42);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${p1.x} ${p1.y} C${p1.x+c} ${p1.y},${p2.x-c} ${p2.y},${p2.x} ${p2.y}`);
+  p.setAttribute('class','edge'+(e.id===selectedEdge?' selected':((a.id===selected||b.id===selected)?' active':'')));
+  p.dataset.edgeId=e.id;
+  p.addEventListener('click',ev=>{ev.stopPropagation();selectedEdge=e.id;$('deleteEdgeBtn').style.display='inline-flex';renderEdgesOnly()});
+  $('edges').appendChild(p);
+  if(e.label){const t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(p1.x+p2.x)/2);t.setAttribute('y',(p1.y+p2.y)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=e.label;$('edges').appendChild(t)}
+ });
+}
+
 function endDrag(e){drag=null;e.currentTarget.removeEventListener('pointermove',moveDrag);save();render();}
 function removeNode(id){nodes=nodes.filter(n=>n.id!==id);edges=edges.filter(e=>e.from!==id&&e.to!==id);selected=null;closeNodeModal();render();save();toast('Блок удалён. Связанные ветви удалены');}
 function openNodeModal(id){selected=id;let n=nodes.find(x=>x.id===id);if(!n)return;editDraft=JSON.parse(JSON.stringify(n));$('nodeModalTitle').textContent='Настройки: '+n.text;renderNodeForm();$('nodeModal').classList.add('open');}
