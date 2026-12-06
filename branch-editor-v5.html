@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131b">
+<title>Branch — редактор схем</title>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+:root{color-scheme:dark;--bg:#0d1017;--panel:#151a24;--panel2:#1b2230;--line:#293244;--text:#edf1f8;--muted:#8d98ab;--accent:#8b7cff;--accent2:#5fcebd;--node:#252d3c;--node-border:#39465c;--canvas:#101620;--grid:rgba(150,165,190,.09);--danger:#ff6f7e;--shadow:0 14px 40px rgba(0,0,0,.25)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit}.app{min-height:100vh;display:flex;flex-direction:column}.topbar{height:68px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);background:var(--panel);z-index:5}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:-.5px;white-space:nowrap}.brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--accent),#5ccbc2);display:grid;place-items:center;color:white;box-shadow:0 6px 18px #7668e744}.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:.5px}.docname{margin-left:20px;display:flex;align-items:center;gap:8px;color:var(--muted);min-width:0}.docname input{background:transparent;border:0;color:var(--text);font-weight:650;width:min(230px,25vw);outline:none}.save-state{font-size:11px;color:var(--muted);white-space:nowrap}.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}.btn{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:9px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:12px;transition:.18s}.btn:hover{border-color:#65718a;transform:translateY(-1px)}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.ghost{background:transparent}.btn.icon{width:36px;height:36px;padding:0}.btn.danger{color:var(--danger)}.workspace{display:grid;grid-template-columns:250px minmax(0,1fr) 270px;min-height:calc(100vh - 68px);flex:1}.sidebar{background:var(--panel);padding:19px 15px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:20px;min-width:0}.rightbar{border-right:0;border-left:1px solid var(--line)}.section-title{font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--muted);font-weight:750;margin:0 0 11px}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tool{border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:13px 9px;text-align:left;display:flex;flex-direction:column;gap:9px;min-height:76px;font-size:11px;font-weight:650}.tool i{font-size:17px;color:var(--accent)}.tool:hover{border-color:var(--accent);background:#24283b}.hint{font-size:11px;color:var(--muted);line-height:1.65}.shortcut{display:flex;justify-content:space-between;gap:8px;padding:6px 0;color:var(--muted);font-size:11px}.key{border:1px solid var(--line);background:var(--panel2);border-radius:5px;padding:1px 6px;color:var(--text);font-size:10px}.canvas-wrap{position:relative;min-width:0;min-height:650px;overflow:hidden;background-color:var(--canvas);background-image:radial-gradient(var(--grid) 1px,transparent 1px);background-size:22px 22px}.canvas-head{position:absolute;z-index:2;top:16px;left:18px;display:flex;gap:7px;align-items:center}.canvas-head .pill{border:1px solid var(--line);background:var(--panel);border-radius:20px;padding:6px 10px;font-size:10px;color:var(--muted)}.canvas-head .pill strong{color:var(--text)}.canvas-actions{position:absolute;z-index:2;bottom:18px;left:18px;display:flex;gap:6px}.canvas-actions .btn{background:var(--panel);width:35px;height:35px;padding:0}.canvas-help{position:absolute;right:18px;bottom:22px;color:var(--muted);font-size:10px}.graph{position:absolute;inset:0;overflow:hidden;touch-action:none}.graph svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.edge{fill:none;stroke:#59667d;stroke-width:2;opacity:.8}.edge.active{stroke:var(--accent);stroke-width:3}.node{position:absolute;min-width:126px;max-width:180px;min-height:48px;padding:10px 12px;border-radius:10px;background:var(--node);border:1px solid var(--node-border);box-shadow:var(--shadow);display:flex;align-items:center;gap:9px;cursor:grab;user-select:none;touch-action:none;transition:border-color .15s,box-shadow .15s}.node:active{cursor:grabbing}.node.selected{border:1.5px solid var(--accent);box-shadow:0 0 0 3px #8b7cff28,var(--shadow)}.node .dot{width:9px;height:9px;border-radius:3px;background:var(--accent2);flex:none}.node.root .dot{background:#6ea9ff}.node.decision .dot{background:#ffca62;border-radius:50%}.node .node-label{font-size:12px;font-weight:650;overflow-wrap:anywhere}.node .node-meta{font-size:9px;color:var(--muted);margin-top:2px}.node .mini{margin-left:auto;color:var(--muted);font-size:10px}.inspector-empty{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--muted);font-size:11px;line-height:1.7}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:13px}.field label{font-size:10px;color:var(--muted);font-weight:650}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:9px 10px;color:var(--text);outline:none;font-size:12px}.field textarea{min-height:72px;resize:vertical}.field input:focus,.field textarea:focus{border-color:var(--accent)}.inspector-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}.full{width:100%}.json-preview{background:#0b0e14;border:1px solid var(--line);border-radius:9px;padding:11px;white-space:pre-wrap;overflow:auto;max-height:180px;font:10px/1.6 ui-monospace,SFMono-Regular,monospace;color:#b9c7de}.overlay{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:16px;z-index:20}.overlay.open{display:flex}.modal{width:min(680px,100%);max-height:85vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:var(--shadow)}.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.modal-head h2{font-size:15px;margin:0}.modal textarea{width:100%;min-height:300px;background:#0b0e14;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:13px;font:11px/1.6 ui-monospace,monospace;resize:vertical}.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.toast{position:fixed;left:50%;bottom:25px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#263247;color:white;border:1px solid #465572;padding:10px 15px;border-radius:9px;font-size:12px;z-index:40;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}.mobile-bar{display:none}
+body.light{color-scheme:light;--bg:#f3f5f9;--panel:#fff;--panel2:#f3f5f9;--line:#e0e5ee;--text:#202738;--muted:#778297;--accent:#6656df;--accent2:#269d8c;--node:#fff;--node-border:#dce2ec;--canvas:#f7f8fc;--grid:rgba(100,115,140,.13);--shadow:0 8px 25px rgba(35,48,75,.1)}body.light .json-preview,body.light .modal textarea{background:#f5f7fb;color:#273247}body.light .node{box-shadow:0 7px 20px #24304a12}
+@media(max-width:1000px){.workspace{grid-template-columns:210px minmax(0,1fr)}.rightbar{display:none}.canvas-wrap{min-height:calc(100vh - 68px)}}
+@media(max-width:650px){
+  html,body{min-height:100%;overflow:hidden;overscroll-behavior:none}
+  .app{height:100dvh;min-height:0;overflow:hidden}
+  .topbar{height:56px;min-height:56px;padding:0 9px;gap:7px;position:relative}
+  .brand{font-size:14px;gap:6px}.brandmark{width:29px;height:29px;border-radius:9px}.brand small{display:none}
+  .docname{display:flex;margin:0;flex:1;min-width:0;gap:5px}.docname input{width:100%;min-width:0;font-size:12px}
+  .save-state,.top-actions .label{display:none}.top-actions{gap:4px;margin-left:0}.top-actions .btn{width:34px;height:34px;padding:0;border-radius:9px}.top-actions #exportBtn{width:38px}
+  .workspace{display:flex;flex-direction:column;min-height:0;height:calc(100dvh - 56px);position:relative}
+  .sidebar:not(.rightbar){display:block;order:0;flex:none;padding:8px 9px;border:0;border-bottom:1px solid var(--line);background:var(--panel);z-index:4}
+  .sidebar:not(.rightbar)>section:not(:first-child){display:none}
+  .sidebar:not(.rightbar) .section-title{display:none}
+  .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .tool{min-width:0;min-height:42px;padding:5px 3px;align-items:center;justify-content:center;text-align:center;gap:4px;font-size:9px;border-radius:8px;line-height:1.15}
+  .tool i{font-size:14px}.tool:nth-child(4){display:flex}
+  .canvas-wrap{order:1;flex:1;min-height:0;height:auto;overflow:hidden;padding:0;background-size:18px 18px}
+  .canvas-head{top:8px;left:9px;gap:5px}.canvas-head .pill{font-size:9px;padding:4px 8px}
+  .graph{position:absolute;inset:0;width:1800px;height:1100px;overflow:visible;touch-action:none;transform-origin:0 0}
+  .graph svg{display:block;position:absolute;inset:0;width:1800px;height:1100px;overflow:visible}
+  #nodes{position:absolute;inset:0}
+  .node{position:absolute!important;width:150px;min-width:125px;max-width:170px;min-height:55px;padding:10px 11px;border-radius:10px;gap:8px;cursor:grab;touch-action:none;box-shadow:var(--shadow)}
+  .node .dot{width:9px;height:9px}.node .node-label{font-size:11px;line-height:1.3}.node .node-meta{font-size:9px;margin-top:2px}.node .mini{font-size:10px}
+  .canvas-actions{left:9px;bottom:9px;gap:5px}.canvas-actions .btn{width:36px;height:36px;background:var(--panel);box-shadow:var(--shadow)}
+  .canvas-help{display:none}
+  .rightbar{display:block!important;position:fixed;z-index:12;left:8px;right:8px;bottom:8px;max-height:48dvh;overflow:auto;border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:15px;box-shadow:0 15px 50px #0008;transform:translateY(calc(100% + 20px));transition:transform .22s ease;pointer-events:none}
+  .rightbar.mobile-open{transform:translateY(0);pointer-events:auto}
+  .rightbar>section:nth-child(2){display:none}
+  .rightbar .section-title{margin-bottom:10px;font-size:10px}
+  .field{margin-bottom:10px}.field input,.field textarea,.field select{font-size:14px;padding:10px}
+  .field textarea{min-height:58px}
+  .inspector-actions .btn{min-height:40px}
+  .mobile-bar{display:flex;position:absolute;z-index:6;right:9px;bottom:55px;align-items:center;gap:6px;padding:0;background:transparent;pointer-events:none}
+  .mobile-bar span{display:none}
+  .mobile-bar button{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:var(--text);font-size:10px;box-shadow:var(--shadow)}
+  .overlay{padding:0;align-items:flex-end}.modal{width:100%;max-height:92dvh;border-radius:16px 16px 0 0;padding:15px}.modal textarea{min-height:45dvh;font-size:11px}.modal-foot{flex-wrap:wrap}.modal-foot .btn{flex:1;min-height:40px}
+  .toast{bottom:18px;max-width:calc(100vw - 30px);text-align:center}
+}
+
+/* Расширенные блоки Telegram и управление связями */
+.node{padding:12px 12px 22px;min-width:160px;max-width:230px;display:block;cursor:default}
+.node .node-head{display:flex;align-items:center;gap:8px}
+.node .node-label{font-size:12px}
+.node .node-meta{margin-left:17px}
+.node .move-grip{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);width:42px;height:15px;border-radius:8px;background:#414d63;color:#dce4f2;display:grid;place-items:center;font-size:9px;cursor:grab;touch-action:none}
+.node .move-grip:active{cursor:grabbing;background:var(--accent)}
+.node .port{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--accent2);border:2px solid var(--canvas);box-shadow:0 0 0 1px var(--accent2);z-index:3;cursor:crosshair;padding:0}
+.node .port:hover,.node .port.pending{background:var(--accent);box-shadow:0 0 0 3px #8b7cff44}
+.node .port.top{top:-7px;left:50%;transform:translateX(-50%)}
+.node .port.right{right:-7px;top:50%;transform:translateY(-50%)}
+.node .port.bottom{bottom:-7px;left:50%;transform:translateX(-50%)}
+.node .port.left{left:-7px;top:50%;transform:translateY(-50%)}
+.node.group{border-color:#4f83b9;background:color-mix(in srgb,var(--node) 82%,#28659a);min-width:205px}
+.node.message{border-color:#398f85}
+.node.action{border-color:#a17b42}
+.node .tg-buttons{display:flex;flex-wrap:wrap;gap:4px;margin:9px 0 0}
+.node .tg-btn{border:1px solid #65718a;border-radius:5px;padding:3px 6px;font-size:9px;color:var(--text);background:#59667d22;white-space:nowrap}
+.edge{stroke-linecap:round}
+.edge-label{font:10px sans-serif;fill:var(--muted)}
+.inspector-actions{position:sticky;bottom:0;background:var(--panel);padding:10px 0 2px}
+.field small{color:var(--muted);font-size:10px}
+.button-editor{border:1px solid var(--line);padding:9px;border-radius:9px;margin:7px 0}
+.button-row{display:flex;gap:6px;align-items:center;margin:5px 0}
+.button-row input{min-width:0;flex:1}
+.modal.node-modal{width:min(900px,96vw);max-height:94dvh;display:flex;flex-direction:column;padding:0;overflow:hidden}
+.node-modal .modal-head{padding:17px 20px;margin:0;border-bottom:1px solid var(--line)}
+.node-modal .modal-body{padding:18px 20px;overflow:auto;flex:1}
+.node-modal .modal-foot{position:sticky;bottom:0;margin:0;padding:12px 20px;background:var(--panel);border-top:1px solid var(--line);justify-content:space-between}
+.node-modal .modal-foot .left-actions{display:flex;gap:8px}
+.node-modal .modal-foot .right-actions{display:flex;gap:8px}
+.category-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.category-tools .tool{min-height:62px}
+@media(max-width:650px){
+ .node{width:195px!important;min-width:170px;max-width:220px;padding:11px 10px 23px}
+ .node .node-label{font-size:11px}
+ .node .port{width:15px;height:15px}
+ .canvas-help{display:none}
+ .node-modal{width:100%!important;max-height:96dvh!important;border-radius:16px 16px 0 0!important}
+ .node-modal .modal-body{padding:14px}
+ .node-modal .modal-foot{padding:10px 12px;gap:6px}
+ .node-modal .modal-foot .btn{min-height:42px}
+}
+
+
+/* Точные порты, ручка перемещения и клавиатура Telegram */
+.node{display:block;min-width:160px;max-width:230px;padding:12px 12px 14px;cursor:default;overflow:visible}
+.node-head{display:flex;align-items:center;gap:8px;padding-right:17px}
+.node .move-grip{position:absolute;right:4px;bottom:4px;left:auto;transform:none;width:17px;height:17px;border-radius:5px;background:#414d63;color:#dce4f2;display:grid;place-items:center;font-size:9px;cursor:grab;touch-action:none;z-index:5}
+.node .move-grip:active{cursor:grabbing;background:var(--accent)}
+.node .port{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--accent2);border:1px solid var(--canvas);box-shadow:0 0 0 1px var(--accent2);z-index:8;cursor:crosshair;padding:0;touch-action:none}
+.node .port:hover,.node .port.pending,.node .port.magnet{background:var(--accent);box-shadow:0 0 0 3px #8b7cff44}
+.node .port.top{top:-4px;left:50%;transform:translateX(-50%)}
+.node .port.right{right:-4px;top:50%;transform:translateY(-50%)}
+.node .port.bottom{bottom:-4px;left:50%;transform:translateX(-50%)}
+.node .port.left{left:-4px;top:50%;transform:translateY(-50%)}
+.node .node-meta{margin-left:17px}
+.node .tg-buttons{display:grid;grid-auto-flow:row;gap:4px;margin:9px 0 0;width:100%}
+.node .tg-row{display:flex;gap:4px;width:100%}
+.node .tg-btn{position:relative;flex:1 1 0;min-width:0;text-align:center;border:1px solid #65718a;border-radius:5px;padding:5px 14px 5px 5px;font-size:9px;color:var(--text);background:#59667d22;overflow-wrap:anywhere}
+.node .button-port{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:6px;height:6px;border-radius:50%;border:1px solid var(--canvas);background:var(--accent2);padding:0;z-index:9}
+.node .button-port:hover,.node .button-port.magnet{background:var(--accent);box-shadow:0 0 0 3px #8b7cff44}
+.edge{pointer-events:stroke;cursor:pointer}
+.edge:hover,.edge.selected{stroke:var(--danger);stroke-width:4;opacity:1}
+@media(max-width:650px){
+ .node{width:195px!important;min-width:170px;max-width:220px;padding:11px 10px 14px}
+ .node .port{width:7px;height:7px}
+ .node .move-grip{right:4px;bottom:4px;left:auto;transform:none;width:17px;height:17px}
+}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <div class="brand"><div class="brandmark"><i class="fa-solid fa-diagram-project"></i></div><div>branch<small>VISUAL THINKING SPACE</small></div></div>
+  <div class="docname"><i class="fa-regular fa-file-lines"></i><input id="docTitle" value="Новая схема" aria-label="Название схемы"><i class="fa-solid fa-pen" style="font-size:10px"></i></div>
+  <span class="save-state" id="saveState"><i class="fa-solid fa-cloud-check"></i> Сохранено локально</span>
+  <div class="top-actions">
+    <button class="btn ghost" id="themeBtn" title="Сменить тему"><i class="fa-solid fa-sun"></i><span class="label">Тема</span></button>
+    <button class="btn" id="importBtn"><i class="fa-solid fa-file-import"></i><span class="label">Импорт</span></button>
+    <button class="btn primary" id="exportBtn"><i class="fa-solid fa-code"></i><span class="label">Экспорт JSON</span></button>
+  </div>
+</header>
+<div class="workspace">
+<aside class="sidebar">
+  <section><h3 class="section-title">Инструменты</h3><div class="tool-grid">
+    <button class="tool" id="addNode"><i class="fa-solid fa-square-plus"></i>Новый блок</button>
+    <button class="tool" id="addChild"><i class="fa-solid fa-code-branch"></i>Ответвление</button>
+    <button class="tool" id="addDecision"><i class="fa-solid fa-diamond"></i>Условие</button>
+    <button class="tool" id="addMessage"><i class="fa-regular fa-message"></i>Сообщение</button>
+    <button class="tool" id="addAction"><i class="fa-solid fa-bolt"></i>Действие</button>
+    <button class="tool" id="addGroup"><i class="fa-solid fa-layer-group"></i>Группа / ЛС</button>
+    <button class="tool" id="telegramTemplate"><i class="fa-brands fa-telegram"></i>Шаблон Telegram</button>
+    <button class="tool" id="fitBtn"><i class="fa-solid fa-maximize"></i>По центру</button>
+  </div></section>
+  <section><h3 class="section-title">Как пользоваться</h3><div class="hint">Создавайте блоки и связывайте их в ветки. Перетаскивайте карточки мышью или пальцем. Выберите блок, чтобы изменить его название и описание.</div></section>
+  <section class="shortcuts"><h3 class="section-title">Быстрые действия</h3>
+    <div class="shortcut"><span>Добавить блок</span><span class="key">N</span></div>
+    <div class="shortcut"><span>Добавить дочерний</span><span class="key">Shift + N</span></div>
+    <div class="shortcut"><span>Удалить выбранный</span><span class="key">Del</span></div>
+    <div class="shortcut"><span>Сохранить</span><span class="key">Ctrl + S</span></div>
+  </section>
+  <section style="margin-top:auto"><div class="hint"><i class="fa-solid fa-shield-halved"></i> Данные хранятся в этом браузере. Экспортируйте JSON, чтобы перенести схему или передать её ИИ.</div></section>
+</aside>
+<main class="canvas-wrap" id="canvas">
+  <div class="canvas-head"><span class="pill"><strong id="nodeCount">0</strong> блоков</span><span class="pill">Рабочее пространство</span></div>
+  <div class="graph" id="graph"><svg id="edges"></svg><div id="nodes"></div></div>
+  <div class="canvas-actions"><button class="btn icon" id="zoomOut" title="Уменьшить"><i class="fa-solid fa-minus"></i></button><button class="btn icon" id="zoomIn" title="Увеличить"><i class="fa-solid fa-plus"></i></button><button class="btn icon" id="resetView" title="Сбросить масштаб"><i class="fa-solid fa-crosshairs"></i></button><button class="btn icon danger" id="deleteEdgeBtn" title="Удалить выбранную линию" style="display:none"><i class="fa-solid fa-link-slash"></i></button></div>
+  <div class="canvas-help">Перетаскивайте блоки · Выберите блок для редактирования</div>
+</main>
+<aside class="sidebar rightbar" id="rightbar">
+  <section><h3 class="section-title">Свойства блока</h3><div id="inspector"><div class="inspector-empty"><i class="fa-regular fa-hand-pointer" style="font-size:20px;display:block;margin-bottom:9px"></i>Выберите блок на схеме,<br>чтобы изменить его свойства</div></div></section>
+  <section><h3 class="section-title">Структура JSON</h3><pre class="json-preview" id="jsonPreview">{ "nodes": [], "edges": [] }</pre><button class="btn full" id="copyJson" style="margin-top:8px"><i class="fa-regular fa-copy"></i> Копировать JSON</button></section>
+</aside>
+</div>
+<div class="mobile-bar"><span id="mobileSelection">Выберите блок для редактирования</span><button id="mobileEdit">Изменить блок <i class="fa-solid fa-sliders"></i></button></div>
+</div>
+<div class="overlay" id="jsonModal"><div class="modal"><div class="modal-head"><h2 id="modalTitle">Экспорт схемы в JSON</h2><button class="btn icon" id="closeModal"><i class="fa-solid fa-xmark"></i></button></div><p class="hint" id="modalHint">Структурированные данные схемы — их можно сохранить или передать ИИ для анализа.</p><textarea id="jsonArea" spellcheck="false"></textarea><div class="modal-foot"><button class="btn" id="modalCopy"><i class="fa-regular fa-copy"></i> Копировать</button><button class="btn primary" id="downloadJson"><i class="fa-solid fa-download"></i> Скачать .json</button><button class="btn" id="applyImport" style="display:none">Загрузить схему</button></div></div></div>
+
+<div class="overlay" id="nodeModal"><div class="modal node-modal">
+ <div class="modal-head"><h2 id="nodeModalTitle">Настройки блока</h2><button class="btn icon" id="closeNodeModal"><i class="fa-solid fa-xmark"></i></button></div>
+ <div class="modal-body" id="nodeModalBody"></div>
+ <div class="modal-foot"><div class="left-actions"><button class="btn danger" id="modalDeleteNode"><i class="fa-regular fa-trash-can"></i> Удалить</button></div><div class="right-actions"><button class="btn" id="cancelNodeModal">Закрыть</button><button class="btn primary" id="saveNodeModal"><i class="fa-solid fa-check"></i> Сохранить</button></div></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), uid=()=>Math.random().toString(36).slice(2,10);
+const STORE='branch-editor-v1';
+let nodes=[],edges=[],selected=null,scale=1,drag=null,toastTimer,connectFrom=null,connectPreview=null,pointers=new Map(),pinch=null,mobileTX=12,mobileTY=52,editDraft=null;
+const defaults=()=>{nodes=[
+{id:'dm',text:'ЛС с ботом',type:'group',x:90,y:260,description:'Личное пространство пользователя и точка входа.',topics:['Старт / меню','Ввод сообщения','Ответы бота']},
+{id:'mod',text:'Группа модерации',type:'group',x:420,y:70,description:'Закрытая группа модераторов.',topics:['Модерация объявлений','Курилка','Регламент']},
+{id:'requests',text:'Группа обращений',type:'group',x:420,y:330,description:'Обращения и поддержка пользователей.',topics:['Вопросы','Жалобы','Предложения']},
+{id:'publish',text:'Группа публикаций',type:'group',x:800,y:70,description:'Темы для маршрутизации сообщений по серверам.',topics:['Все','Сервер 1','Сервер 2','Сервер 3','Сервер 4']},
+{id:'partners',text:'Каналы партнёров',type:'group',x:1160,y:330,description:'Каналы партнёров для публикаций и обмена сообщениями.',topics:['Партнёрский канал 1','Партнёрский канал 2']},
+{id:'welcome',text:'Приветствие и меню',type:'message',x:90,y:500,description:'Сообщение при первом запуске бота.',buttons:[{id:'b1',text:'Создать объявление',row:0},{id:'b2',text:'Обратиться',row:0},{id:'b3',text:'Правила',row:1}]},
+{id:'input',text:'Пользователь отправил текст',type:'action',x:420,y:620,description:'Если пользователь написал сообщение, а не нажал кнопку — принять текст и перейти к следующему этапу.',action:'Если пришёл текст → сохранить ввод и перейти дальше'},
+{id:'moderation',text:'Проверка объявления',type:'message',x:800,y:500,description:'Отправить объявление в модерацию.',buttons:[{id:'ok',text:'Одобрить',row:0},{id:'no',text:'Отклонить',row:0}]}
+];
+edges=[{id:uid(),from:'dm',to:'welcome',fromPort:'bottom',toPort:'top'},{id:uid(),from:'welcome',to:'mod',fromPort:'right',toPort:'left',label:'Создать объявление',sourceButton:'b1'},{id:uid(),from:'welcome',to:'requests',fromPort:'right',toPort:'left',label:'Обратиться',sourceButton:'b2'},{id:uid(),from:'input',to:'moderation',fromPort:'right',toPort:'left',label:'Текст получен'},{id:uid(),from:'moderation',to:'publish',fromPort:'right',toPort:'left',label:'Одобрено',sourceButton:'ok'},{id:uid(),from:'publish',to:'partners',fromPort:'bottom',toPort:'top',label:'Публикация'}];};
+function data(){return {format:'branch-schema',version:2,title:$('docTitle').value,nodes:nodes.map(n=>({...n,topics:n.topics?[...n.topics]:undefined,buttons:n.buttons?.map(b=>({...b}))})),edges:edges.map(e=>({...e}))};}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(data()));$('saveState').innerHTML='<i class="fa-solid fa-cloud-check"></i> Сохранено локально';}catch(e){$('saveState').textContent='Не удалось сохранить';}}
+function load(){try{let d=JSON.parse(localStorage.getItem(STORE));if(d&&Array.isArray(d.nodes)&&Array.isArray(d.edges)){nodes=d.nodes;edges=d.edges;$('docTitle').value=d.title||'Новая схема';return true}}catch(e){}return false}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function nodeSize(n){return {w:n.type==='group'?205:195,h:n.type==='group'?95: n.buttons?.length?105:72}}
+function portPoint(n,port){let s=nodeSize(n);if(String(port).startsWith('button:')){let id=String(port).slice(7),i=(n.buttons||[]).findIndex(b=>b.id===id),b=(n.buttons||[])[i],row=b?.row||0,items=(n.buttons||[]).filter(x=>(x.row||0)===row),idx=items.findIndex(x=>x.id===id),w=s.w/items.length;return {x:n.x+Math.min(s.w-3,(idx+1)*w),y:n.y+s.h+Math.max(0,row)*27+14}}return {x:n.x+(port==='left'?0:port==='right'?s.w:s.w/2),y:n.y+(port==='top'?0:port==='bottom'?s.h:s.h/2)}}
+function render(){
+ $('nodes').innerHTML='';$('edges').setAttribute('viewBox','0 0 1800 1100');$('edges').innerHTML='';
+ let map=new Map(nodes.map(n=>[n.id,n]));
+ edges.forEach(e=>{let a=map.get(e.from),b=map.get(e.to);if(!a||!b)return;let p1=portPoint(a,e.fromPort||'right'),p2=portPoint(b,e.toPort||'left'),curve=Math.max(35,Math.abs(p2.x-p1.x)*.42),path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M${p1.x} ${p1.y} C${p1.x+curve} ${p1.y},${p2.x-curve} ${p2.y},${p2.x} ${p2.y}`);path.setAttribute('class','edge'+((a.id===selected||b.id===selected)?' active':''));path.dataset.edgeId=e.id;path.addEventListener('click',ev=>{ev.stopPropagation();selectedEdge=e.id;$('deleteEdgeBtn').style.display='inline-flex';renderEdgesOnly()});$('edges').appendChild(path);if(e.label){let t=document.createElementNS('http://www.w3.org/2000/svg','text');t.setAttribute('x',(p1.x+p2.x)/2);t.setAttribute('y',(p1.y+p2.y)/2-7);t.setAttribute('text-anchor','middle');t.setAttribute('class','edge-label');t.textContent=e.label;$('edges').appendChild(t)}});
+ nodes.forEach(n=>{let el=document.createElement('div');el.className='node '+(n.type||'task')+(n.id===selected?' selected':'');el.style.left=n.x+'px';el.style.top=n.y+'px';el.dataset.id=n.id;
+ let meta={group:'Группа / пространство',message:'Сообщение Telegram',action:'Действие / переход',decision:'Условие',root:'Ключевой этап',task:'Блок схемы'}[n.type]||'Блок схемы';
+ let rows=[...new Set((n.buttons||[]).map(b=>b.row||0))].sort((a,b)=>a-b);
+ let buttons=rows.map(r=>`<div class="tg-row">${(n.buttons||[]).filter(b=>(b.row||0)===r).map(b=>`<span class="tg-btn">${esc(b.text)}<button class="button-port" data-port="button:${b.id}" title="Ответвление от кнопки"></button></span>`).join('')}</div>`).join('');
+ let topics=(n.topics||[]).map(t=>esc(t)).join(' · ');
+ el.innerHTML=`<div class="node-head"><span class="dot"></span><div style="min-width:0;flex:1"><div class="node-label">${esc(n.text)}</div><div class="node-meta">${meta}</div></div></div>${topics?`<div class="node-meta">${topics}</div>`:''}${n.action?`<div class="node-meta">${esc(n.action)}</div>`:''}${buttons?`<div class="tg-buttons">${buttons}</div>`:''}<div class="move-grip" title="Переместить блок"><i class="fa-solid fa-grip"></i></div>${['top','right','bottom','left'].map(p=>`<button class="port ${p}" data-port="${p}" title="Потянуть связь"></button>`).join('')}`;
+ el.querySelector('.move-grip').addEventListener('pointerdown',startDrag);el.addEventListener('click',e=>{if(!e.target.closest('.port')&&!e.target.closest('.move-grip')){e.stopPropagation();select(n.id)}});
+ el.querySelectorAll('.port,.button-port').forEach(port=>{port.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();beginWire(e,n.id,port.dataset.port)});port.addEventListener('click',e=>{e.stopPropagation();if(suppressPortClick){suppressPortClick=false;return}portDown(n.id,port.dataset.port)})});
+ el.addEventListener('dblclick',()=>openNodeModal(n.id));$('nodes').appendChild(el);
+ });
+ $('nodeCount').textContent=nodes.length;$('jsonPreview').textContent=JSON.stringify(data(),null,2);$('mobileSelection').textContent=selected?`Выбран: ${map.get(selected)?.text||'блок'}`:'Выберите блок для редактирования';
+}
+function select(id){selected=id;document.querySelectorAll('.node').forEach(el=>el.classList.toggle('selected',el.dataset.id===id));drawEdges();$('mobileSelection').textContent=id?'Выбран: '+(nodes.find(n=>n.id===id)?.text||'блок'):'Выберите блок для редактирования';}
+function drawEdges(){renderEdgesOnly();}
+function addNode(type='task',parent=selected){let p=nodes.find(n=>n.id===parent),id=uid();nodes.push({id,text:({message:'Новое сообщение',action:'Новое действие',group:'Новая группа',decision:'Новое условие'}[type]||'Новый блок'),type,x:p?p.x+260:100+nodes.length*25,y:p?p.y+140:100+nodes.length*25,description:'',buttons:type==='message'?[{id:uid(),text:'Кнопка 1',row:0}]:[],topics:type==='group'?['Новая тема']:[]});if(p)edges.push({id:uid(),from:p.id,to:id,fromPort:'right',toPort:'left'});select(id);render();save();toast('Блок добавлен');}
+let pendingButton=null,wireDrag=null,selectedEdge=null,suppressPortClick=false;
+function portDown(id,port){
+ if(!connectFrom){connectFrom={id,port};document.querySelector(`[data-id="${id}"] [data-port="${port}"]`)?.classList.add('pending');toast('Выберите точку на другом блоке');return}
+ if(connectFrom.id===id&&connectFrom.port===port){connectFrom=null;render();toast('Связь отменена');return}
+ attachWire(connectFrom,{id,port});connectFrom=null;render();save();
+}
+function attachWire(from,to){
+ if(!from||!to||from.id===to.id)return;
+ if(edges.some(e=>e.from===from.id&&e.to===to.id&&e.fromPort===from.port&&e.toPort===to.port)){toast('Такая связь уже есть');return}
+ let a=nodes.find(n=>n.id===from.id),button=String(from.port).startsWith('button:')?(a.buttons||[]).find(b=>b.id===from.port.slice(7)):null;
+ edges.push({id:uid(),from:from.id,to:to.id,fromPort:from.port,toPort:to.port,label:button?.text||'',sourceButton:button?.id||null});
+ toast('Связь прикреплена');
+}
+function beginWire(e,id,port){
+ e.stopPropagation();e.preventDefault();connectFrom=null;
+ wireDrag={from:{id,port},pointerId:e.pointerId,last:{x:e.clientX,y:e.clientY},snap:null};
+ e.currentTarget.setPointerCapture?.(e.pointerId);
+ document.addEventListener('pointermove',wireMove,true);
+ document.addEventListener('pointerup',wireUp,true);
+ renderWirePreview();
+}
+function wireMove(e){
+ if(!wireDrag)return;wireDrag.last={x:e.clientX,y:e.clientY};
+ document.querySelectorAll('.port.magnet,.button-port.magnet').forEach(p=>p.classList.remove('magnet'));
+ let target=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-port]');
+ if(target&&target.dataset.port!==wireDrag.from.port){let node=target.closest('.node');if(node&&node.dataset.id!==wireDrag.from.id){wireDrag.snap={id:node.dataset.id,port:target.dataset.port};target.classList.add('magnet')}else wireDrag.snap=null}else wireDrag.snap=null;
+ renderWirePreview();
+}
+function renderWirePreview(){
+ if(!wireDrag)return;renderEdgesOnly();let n=nodes.find(x=>x.id===wireDrag.from.id);if(!n)return;
+ let a=portPoint(n,wireDrag.from.port),b=wireDrag.snap?portPoint(nodes.find(x=>x.id===wireDrag.snap.id),wireDrag.snap.port):pointerToGraph(wireDrag.last.x,wireDrag.last.y);
+ let line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',`M${a.x} ${a.y} L${b.x} ${b.y}`);line.setAttribute('class','edge active');line.setAttribute('stroke-dasharray',wireDrag.snap?'none':'5 5');$('edges').appendChild(line);
+}
+function pointerToGraph(x,y){let r=$('canvas').getBoundingClientRect(),mobile=window.matchMedia('(max-width:650px)').matches;return {x:(x-r.left-(mobile?mobileTX:0))/(mobile?scale:1),y:(y-r.top-(mobile?mobileTY:0))/(mobile?scale:1)}}
+function wireUp(e){
+ if(!wireDrag)return;wireMove(e);let snap=wireDrag.snap,from=wireDrag.from;wireDrag=null;document.removeEventListener('pointermove',wireMove,true);document.removeEventListener('pointerup',wireUp,true);document.querySelectorAll('.magnet').forEach(p=>p.classList.remove('magnet'));
+ if(snap){attachWire(from,snap);suppressPortClick=true;setTimeout(()=>suppressPortClick=false,350);render();save()}else{renderEdgesOnly();toast('Связь не создана: отпустите палец над точкой крепления')}
+}
+function connectionPreviewMove(e){if(!connectFrom)return;renderEdgesOnly();let n=nodes.find(x=>x.id===connectFrom.id);if(!n)return;let p=portPoint(n,connectFrom.port),q=pointerToGraph(e.clientX,e.clientY),line=document.createElementNS('http://www.w3.org/2000/svg','path');line.setAttribute('d',`M${p.x} ${p.y} L${q.x} ${q.y}`);line.setAttribute('class','edge active');line.setAttribute('stroke-dasharray','5 5');$('edges').appendChild(line)}
+function startDrag(e){if(e.button!==0&&e.pointerType==='mouse')return;e.stopPropagation();let el=e.currentTarget.closest('.node'),id=el.dataset.id,n=nodes.find(x=>x.id===id);select(id);drag={id,px:e.clientX,py:e.clientY,nx:n.x,ny:n.y};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.addEventListener('pointermove',moveDrag);e.currentTarget.addEventListener('pointerup',endDrag,{once:true});e.currentTarget.addEventListener('pointercancel',endDrag,{once:true});}
+function moveDrag(e){if(!drag)return;let n=nodes.find(x=>x.id===drag.id);n.x=Math.max(0,drag.nx+(e.clientX-drag.px)/scale);n.y=Math.max(0,drag.ny+(e.clientY-drag.py)/scale);let el=document.querySelector(`[data-id="${drag.id}"]`);if(el){el.style.left=n.x+'px';el.style.top=n.y+'px'}renderEdgesOnly();}
+function renderEdgesOnly(){let map=new Map(nodes.map(n=>[n.id,n]));$('edges').innerHTML='';edges.forEach(e=>{let a=map.get(e.from),b=map.get(e.to);if(!a||!b)return;let p1=portPoint(a,e.fromPort||'right'),p2=portPoint(b,e.toPort||'left'),c=Math.max(35,Math.abs(p2.x-p1.x)*.42),p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',`M${p1.x} ${p1.y} C${p1.x+c} ${p1.y},${p2.x-c} ${p2.y},${p2.x} ${p2.y}`);p.setAttribute('class','edge'+(e.id===selectedEdge?' selected':''));p.dataset.edgeId=e.id;p.addEventListener('click',ev=>{ev.stopPropagation();selectedEdge=e.id;$('deleteEdgeBtn').style.display='inline-flex';renderEdgesOnly()});$('edges').appendChild(p)})}
+function endDrag(e){drag=null;e.currentTarget.removeEventListener('pointermove',moveDrag);save();render();}
+function removeNode(id){nodes=nodes.filter(n=>n.id!==id);edges=edges.filter(e=>e.from!==id&&e.to!==id);selected=null;closeNodeModal();render();save();toast('Блок удалён. Связанные ветви удалены');}
+function openNodeModal(id){selected=id;let n=nodes.find(x=>x.id===id);if(!n)return;editDraft=JSON.parse(JSON.stringify(n));$('nodeModalTitle').textContent='Настройки: '+n.text;renderNodeForm();$('nodeModal').classList.add('open');}
+function renderNodeForm(){let n=editDraft;let body=$('nodeModalBody');body.innerHTML=`<div class="field"><label>НАЗВАНИЕ БЛОКА</label><input id="editText" value="${esc(n.text)}"></div><div class="field"><label>ТИП БЛОКА</label><select id="editType"><option value="group">Группа / ЛС / канал</option><option value="message">Сообщение</option><option value="action">Действие / переход</option><option value="decision">Условие</option><option value="task">Обычный блок</option><option value="root">Ключевой этап</option></select></div><div class="field"><label>ОПИСАНИЕ И ЛОГИКА</label><textarea id="editDesc">${esc(n.description||'')}</textarea></div>
+<div id="topicFields" class="field"><label>ТЕМЫ ГРУППЫ (каждая с новой строки)</label><textarea id="editTopics" placeholder="Модерация объявлений&#10;Курилка&#10;Регламент">${esc((n.topics||[]).join('\n'))}</textarea><small>Для групповых блоков перечислите Telegram-темы.</small></div>
+<div id="actionFields" class="field"><label>УСЛОВИЕ / ДЕЙСТВИЕ</label><textarea id="editAction" placeholder="Если пользователь написал сообщение, а не нажал кнопку — сохранить текст и перейти к следующему этапу">${esc(n.action||'')}</textarea></div>
+<div id="buttonFields"><div class="field"><label>КНОПКИ ПОД СООБЩЕНИЕМ</label><small>Укажите номер ряда: одинаковый номер размещает кнопки в одной строке. Для каждой кнопки можно создать отдельную ветку через её меню.</small><div id="buttonList"></div><button class="btn" id="addButton" type="button"><i class="fa-solid fa-plus"></i> Добавить кнопку</button></div></div>`;
+ $('editType').value=n.type||'task';$('editType').onchange=toggleNodeFields;toggleNodeFields();$('addButton').onclick=()=>{editDraft.buttons=editDraft.buttons||[];editDraft.buttons.push({id:uid(),text:'Новая кнопка',row:editDraft.buttons.length?editDraft.buttons.at(-1).row:0});renderButtonList()};
+ ['editText','editDesc','editTopics','editAction'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='editText')$('nodeModalTitle').textContent='Настройки: '+$(id).value;}));renderButtonList();}
+function toggleNodeFields(){$('topicFields').style.display=$('editType').value==='group'?'flex':'none';$('actionFields').style.display=['action','decision'].includes($('editType').value)?'flex':'none';$('buttonFields').style.display=$('editType').value==='message'?'block':'none'}
+function renderButtonList(){let list=$('buttonList');if(!list)return;list.innerHTML='';(editDraft.buttons||[]).forEach((b,i)=>{let row=document.createElement('div');row.className='button-editor';row.innerHTML=`<div class="button-row"><input value="${esc(b.text)}" aria-label="Текст кнопки"><input type="number" min="0" max="10" value="${b.row||0}" style="max-width:72px" aria-label="Ряд"><button class="btn icon danger" title="Удалить"><i class="fa-solid fa-xmark"></i></button></div><button class="btn" type="button">Создать ответвление от кнопки</button>`;let inputs=row.querySelectorAll('input');inputs[0].oninput=e=>b.text=e.target.value;inputs[1].onchange=e=>b.row=Math.max(0,+e.target.value||0);row.querySelector('.danger').onclick=()=>{editDraft.buttons.splice(i,1);renderButtonList()};row.querySelectorAll('button')[1].onclick=()=>{pendingButton=b.id;toast('Потяните за маленькую точку справа от кнопки и отпустите на точке другого блока')};list.appendChild(row)})}
+function closeNodeModal(){$('nodeModal').classList.remove('open');editDraft=null}
+function saveNodeModal(){if(!editDraft)return;let n=nodes.find(x=>x.id===selected);if(!n)return;n.text=$('editText').value;n.type=$('editType').value;n.description=$('editDesc').value;n.topics=$('editTopics').value.split('\n').map(x=>x.trim()).filter(Boolean);n.action=$('editAction').value;n.buttons=editDraft.buttons||[];render();save();closeNodeModal();toast('Настройки блока сохранены')}
+function telegramTemplate(){if(!confirm('Заменить текущую схему шаблоном Telegram-бота?'))return;defaults();$('docTitle').value='Структура Telegram-бота';selected=null;render();save();toast('Шаблон Telegram создан')}
+function exportOpen(){ $('modalTitle').textContent='Экспорт схемы в JSON';$('modalHint').textContent='Скопируйте JSON или скачайте файл. Его можно передать ИИ для анализа, продолжения или преобразования схемы.';$('jsonArea').value=JSON.stringify(data(),null,2);$('applyImport').style.display='none';$('downloadJson').style.display='inline-flex';$('jsonModal').classList.add('open');}
+function importOpen(){ $('modalTitle').textContent='Импорт схемы из JSON';$('modalHint').textContent='Вставьте ранее экспортированный JSON. Текущая схема будет заменена.';$('jsonArea').value='';$('applyImport').style.display='inline-flex';$('downloadJson').style.display='none';$('jsonModal').classList.add('open');}
+function applyImport(){try{let d=JSON.parse($('jsonArea').value);if(!Array.isArray(d.nodes)||!Array.isArray(d.edges))throw Error();nodes=d.nodes;edges=d.edges.filter(e=>d.nodes.some(n=>n.id===e.from)&&d.nodes.some(n=>n.id===e.to));$('docTitle').value=d.title||'Импортированная схема';selected=null;render();save();$('jsonModal').classList.remove('open');toast('Схема загружена')}catch(e){toast('Некорректный JSON')}}
+function download(){let blob=new Blob([JSON.stringify(data(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(($('docTitle').value||'branch-schema').replace(/[^\wа-яё-]+/gi,'_'))+'.json';a.click();URL.revokeObjectURL(a.href);}
+function applyTransform(){if(window.matchMedia('(max-width:650px)').matches)$('graph').style.transform=`translate(${mobileTX}px,${mobileTY}px) scale(${scale})`;}
+$('addNode').onclick=()=>addNode('task',null);$('addChild').onclick=()=>addNode('task',selected);$('addDecision').onclick=()=>addNode('decision',selected);$('addMessage').onclick=()=>addNode('message',selected);$('addAction').onclick=()=>addNode('action',selected);$('addGroup').onclick=()=>addNode('group',selected);$('telegramTemplate').onclick=telegramTemplate;
+$('exportBtn').onclick=exportOpen;$('importBtn').onclick=importOpen;$('closeModal').onclick=()=>$('jsonModal').classList.remove('open');$('applyImport').onclick=applyImport;$('downloadJson').onclick=download;$('modalCopy').onclick=()=>navigator.clipboard?.writeText($('jsonArea').value).then(()=>toast('JSON скопирован')).catch(()=>toast('Скопируйте вручную'));$('copyJson').onclick=()=>{navigator.clipboard?.writeText(JSON.stringify(data(),null,2)).then(()=>toast('JSON скопирован')).catch(()=>exportOpen())};
+$('themeBtn').onclick=()=>{document.body.classList.toggle('light');localStorage.setItem('branch-theme',document.body.classList.contains('light')?'light':'dark')};
+$('docTitle').addEventListener('input',save);
+$('fitBtn').onclick=()=>{if(!nodes.length)return;let minX=Math.min(...nodes.map(n=>n.x)),minY=Math.min(...nodes.map(n=>n.y));nodes.forEach(n=>{n.x=n.x-minX+60;n.y=n.y-minY+100});render();save();applyTransform()};
+function zoomAt(next,cx,cy){let old=scale;scale=Math.max(.01,Math.min(2.2,next));if(window.matchMedia('(max-width:650px)').matches){let r=$('canvas').getBoundingClientRect(),x=cx-r.left,y=cy-r.top;mobileTX=x-(x-mobileTX)*(scale/old);mobileTY=y-(y-mobileTY)*(scale/old);applyTransform()}toast('Масштаб '+(scale<=.01?'0':Math.round(scale*100))+'%')}
+$('zoomIn').onclick=()=>zoomAt(scale+.12,innerWidth/2,innerHeight/2);$('zoomOut').onclick=()=>zoomAt(scale-.12,innerWidth/2,innerHeight/2);$('resetView').onclick=()=>{scale=1;mobileTX=12;mobileTY=52;applyTransform()};
+let pan=null;
+$('canvas').addEventListener('pointerdown',e=>{if(e.target.closest('.node')||e.target.closest('.canvas-actions')||e.target.closest('.canvas-head'))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)pan={id:e.pointerId,x:e.clientX,y:e.clientY,tx:mobileTX,ty:mobileTY};if(pointers.size===2){let a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);pinch={dist,scale,startTX:mobileTX,startTY:mobileTY,midX:(a[0].x+a[1].x)/2,midY:(a[0].y+a[1].y)/2};pan=null;e.preventDefault()}});
+$('canvas').addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1&&pan&&pan.id===e.pointerId){mobileTX=pan.tx+(e.clientX-pan.x);mobileTY=pan.ty+(e.clientY-pan.y);applyTransform()}if(pointers.size===2&&pinch){let a=[...pointers.values()],dist=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),midX=(a[0].x+a[1].x)/2,midY=(a[0].y+a[1].y)/2;let r=$('canvas').getBoundingClientRect(),localX=pinch.midX-r.left,localY=pinch.midY-r.top;scale=Math.max(.01,Math.min(2.2,pinch.scale*dist/pinch.dist));mobileTX=midX-r.left-(localX-pinch.startTX)*(scale/pinch.scale)+(midX-pinch.midX);mobileTY=midY-r.top-(localY-pinch.startTY)*(scale/pinch.scale)+(midY-pinch.midY);applyTransform();e.preventDefault()}});
+function pointerEnd(e){pointers.delete(e.pointerId);if(pointers.size<2)pinch=null}
+$('canvas').addEventListener('pointerup',pointerEnd);$('canvas').addEventListener('pointercancel',pointerEnd);
+$('canvas').addEventListener('click',e=>{if(e.target.id==='canvas'){if(connectFrom){connectFrom=null;pendingButton=null;render();toast('Создание связи отменено')}else{selected=null;render()}}});
+$('deleteEdgeBtn').onclick=()=>{if(!selectedEdge)return;edges=edges.filter(e=>e.id!==selectedEdge);selectedEdge=null;$('deleteEdgeBtn').style.display='none';render();save();toast('Связь удалена')};
+$('mobileEdit').onclick=()=>{if(!selected){toast('Сначала выберите блок');return}openNodeModal(selected)};
+$('closeNodeModal').onclick=closeNodeModal;$('cancelNodeModal').onclick=closeNodeModal;$('saveNodeModal').onclick=saveNodeModal;$('modalDeleteNode').onclick=()=>selected&&removeNode(selected);
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;if(e.key.toLowerCase()==='n'){e.preventDefault();addNode('task',e.shiftKey?selected:null)}if(e.key==='Delete'&&selected)removeNode(selected);if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();toast('Схема сохранена')}if(e.key==='Escape'&&connectFrom){connectFrom=null;pendingButton=null;render()}});
+if(localStorage.getItem('branch-theme')==='light')document.body.classList.add('light');
+if(!load())defaults();else if(nodes.length&&nodes[0].type==='root'&&nodes[0].text==='Старт проекта')defaults();
+render();save();applyTransform();
+})();
+</script>
+</body>
+</html>
